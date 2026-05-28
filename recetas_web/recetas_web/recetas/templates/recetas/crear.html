@@ -1,0 +1,440 @@
+{% extends 'recetas/base.html' %}
+
+{% block content %}
+
+<div class="crear-receta">
+
+<h1>Crear receta</h1>
+
+<form method="post" enctype="multipart/form-data">
+
+{% csrf_token %}
+
+<div class="crear-grid">
+
+<!-- COLUMNA IZQUIERDA -->
+
+<div>
+
+    <div class="form-card">
+
+        <h3>Imagen</h3>
+
+        <div class="preview-imagen">
+
+            <span>Vista previa imagen</span>
+
+        </div>
+
+        {{ receta_form.imagen }}
+
+    </div>
+
+    <div class="form-card">
+
+        <h3>Nombre</h3>
+
+        {{ receta_form.nombre }}
+
+    </div>
+
+    <div class="form-card">
+
+        <h3>Descripción</h3>
+
+        {{ receta_form.descripcion }}
+
+    </div>
+
+    <div class="form-card">
+
+        <h3>Categorías</h3>
+
+        {{ receta_form.categorias }}
+        <h6>GF: Sin gluten VG: Vegano V: Vegetariano</h6>
+        <h6>DF: Sin lacteos NS: Naturalmente endulcorado </h6>
+    </div>
+
+    <div class="form-card">
+
+        <h3>Notas</h3>
+
+        {{ receta_form.notas }}
+
+    </div>
+
+</div>
+
+<!-- COLUMNA DERECHA -->
+
+<div>
+
+    <div class="form-card">
+
+        <h3>Información</h3>
+
+        <label>Tiempo preparación</label>
+        {{ receta_form.tiempo_preparacion }}
+
+        <br><br>
+
+        <label>Tiempo total</label>
+        {{ receta_form.tiempo_total }}
+
+        <br><br>
+
+        <label>Porciones</label>
+        {{ receta_form.porciones }}
+
+    </div>
+
+
+
+
+    <div class="form-card">
+
+<h3>Ingredientes</h3>
+
+    <div id="ingredientes-container">
+
+        <div class="ingrediente-item border p-3 mb-3">
+
+            <label>Ingrediente:</label>
+            <select name="ingrediente[]" class="form-control">
+
+                {% for ingrediente in ingrediente_form.ingrediente.field.queryset %}
+                    <option value="{{ ingrediente.id }}">
+                        {{ ingrediente.nombre }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <label class="mt-2">Cantidad:</label>
+            <input
+                type="number"
+                step="0.01"
+                name="cantidad[]"
+                class="form-control"
+            >
+
+            <label class="mt-2">Unidad:</label>
+            <input
+                type="text"
+                name="unidad[]"
+                class="form-control"
+            >
+
+            <div class="form-check mt-2">
+
+                <input
+                    type="checkbox"
+                    name="opcional[]"
+                    class="form-check-input"
+                >
+
+                <label class="form-check-label">
+                    Opcional
+                </label>
+
+            </div>
+
+        </div>
+
+            <button
+                type="button"
+                class="btn-terracota"
+                id="agregar-ingrediente"
+            >
+                Agregar ingrediente
+            </button>
+
+    </div>
+    </div>
+
+<hr>
+
+<div class="form-card">
+
+<h3>Fases y pasos</h3>
+
+<div id="fases-container">
+
+    <div class="fase-item border p-3 mb-4">
+
+        <label>Nombre fase:</label>
+
+        <input
+            type="text"
+            name="fase_nombre[]"
+            class="form-control mb-3"
+            placeholder="Ejemplo: Preparación"
+        >
+
+        <div class="pasos-container">
+
+            <div class="paso-item mb-2">
+
+                <label>Paso:</label>
+
+                <textarea
+                    name="paso_descripcion_0[]"
+                    class="form-control mb-2"
+                ></textarea>
+
+                <label>Temporizador (minutos):</label>
+
+                <input
+                    type="number"
+                    name="paso_temporizador_0[]"
+                    class="form-control"
+                    placeholder="Opcional"
+                >
+
+            </div>
+
+
+        </div>
+        <button
+            type="button"
+            class="btn-terracota agregar-paso"
+        >
+            Agregar paso
+        </button>
+
+    </div>
+
+</div>
+
+<button
+    type="button"
+    class="btn-terracota"
+    id="agregar-fase"
+>
+    Agregar fase
+</button>
+</div>
+
+    <br>
+</div>
+
+    
+
+<div style="color:red; margin-bottom:20px;">
+    {{ receta_form.errors }}
+</div>
+
+    <button
+        type="submit"
+        class="guardar-receta"
+    >
+        Guardar
+    </button>
+
+    
+</form>
+
+</div>
+
+
+<script>
+
+const botonAgregar = document.getElementById('agregar-ingrediente');
+
+const container = document.getElementById('ingredientes-container');
+
+botonAgregar.addEventListener('click', () => {
+
+    const nuevo = document.querySelector('.ingrediente-item').cloneNode(true);
+
+    nuevo.querySelectorAll('input').forEach(input => {
+
+        if(input.type === 'checkbox'){
+            input.checked = false;
+        } else {
+            input.value = '';
+        }
+
+    });
+
+    container.appendChild(nuevo);
+
+});
+
+</script>
+
+
+<script>
+
+/* =========================
+   INGREDIENTES
+========================= */
+
+const botonAgregarIngrediente =
+    document.getElementById('agregar-ingrediente');
+
+const ingredientesContainer =
+    document.getElementById('ingredientes-container');
+
+botonAgregarIngrediente.addEventListener('click', () => {
+
+    const original =
+        document.querySelector('.ingrediente-item');
+
+    const nuevo = original.cloneNode(true);
+
+    nuevo.querySelectorAll('input').forEach(input => {
+
+        if(input.type === 'checkbox'){
+            input.checked = false;
+        } else {
+            input.value = '';
+        }
+
+    });
+
+    ingredientesContainer.insertBefore(
+        nuevo,
+        botonAgregarIngrediente
+    );
+
+});
+
+/* =========================
+   FASES
+========================= */
+
+const botonFase =
+    document.getElementById('agregar-fase');
+
+const fasesContainer =
+    document.getElementById('fases-container');
+
+let faseIndex = 1;
+
+/* AGREGAR FASE */
+
+botonFase.addEventListener('click', () => {
+
+    const nuevaFase =
+        document.createElement('div');
+
+    nuevaFase.classList.add(
+        'fase-item',
+        'border',
+        'p-3',
+        'mb-4'
+    );
+
+    nuevaFase.innerHTML = `
+
+        <label>Nombre fase:</label>
+
+        <input
+            type="text"
+            name="fase_nombre[]"
+            class="form-control mb-3"
+            placeholder="Ejemplo: Cocción"
+        >
+
+        <div class="pasos-container">
+
+            <div class="paso-item mb-3">
+
+                <label>Paso:</label>
+
+                <textarea
+                    name="paso_descripcion_${faseIndex}[]"
+                    class="form-control mb-2"
+                ></textarea>
+
+                <label>Temporizador (minutos):</label>
+
+                <input
+                    type="number"
+                    name="paso_temporizador_${faseIndex}[]"
+                    class="form-control"
+                    placeholder="Opcional"
+                >
+
+            </div>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn-terracota agregar-paso mt-3"
+        >
+            Agregar paso
+        </button>
+
+    `;
+
+    fasesContainer.appendChild(nuevaFase);
+
+    faseIndex++;
+
+});
+
+/* AGREGAR PASO */
+
+document.addEventListener('click', function(e){
+
+    if(e.target.classList.contains('agregar-paso')){
+
+        const fase =
+            e.target.closest('.fase-item');
+
+        const textarea =
+            fase.querySelector('textarea');
+
+        const nombrePaso =
+            textarea.name;
+
+        const nombreTimer =
+            nombrePaso.replace(
+                'paso_descripcion_',
+                'paso_temporizador_'
+            );
+
+        const pasosContainer =
+            fase.querySelector('.pasos-container');
+
+        const nuevoPaso =
+            document.createElement('div');
+
+        nuevoPaso.classList.add(
+            'paso-item',
+            'mb-3'
+        );
+
+        nuevoPaso.innerHTML = `
+
+            <label>Paso:</label>
+
+            <textarea
+                name="${nombrePaso}"
+                class="form-control mb-2"
+            ></textarea>
+
+            <label>Temporizador (minutos):</label>
+
+            <input
+                type="number"
+                name="${nombreTimer}"
+                class="form-control"
+                placeholder="Opcional"
+            >
+
+        `;
+
+        pasosContainer.appendChild(nuevoPaso);
+
+    }
+
+});
+
+</script>
+
+
+{% endblock %}

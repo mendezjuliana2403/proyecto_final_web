@@ -1,0 +1,135 @@
+{% extends 'recetas/base.html' %}
+
+{% block content %}
+
+<div class="crear-receta">
+
+    <h1>Editar receta</h1>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <div class="crear-grid">
+
+            <!-- COLUMNA IZQUIERDA -->
+
+            <div>
+
+                <div class="form-card">
+
+                    <h3>Imagen</h3>
+
+                    {% if form.instance.imagen %}
+                        <img
+                            src="{{ form.instance.imagen.url }}"
+                            style="
+                                width:100%;
+                                max-height:250px;
+                                object-fit:cover;
+                                border-radius:12px;
+                                margin-bottom:15px;
+                            "
+                        >
+                    {% endif %}
+
+                    {{ form.imagen }}
+
+                </div>
+
+                <div class="form-card">
+
+                    <h3>Nombre</h3>
+
+                    {{ form.nombre }}
+
+                </div>
+
+                <div class="form-card">
+
+                    <h3>Descripción</h3>
+
+                    {{ form.descripcion }}
+
+                </div>
+
+                <div class="form-card">
+
+                    <h3>Categorías</h3>
+
+                    {{ form.categorias }}
+
+                    <div class="mt-3">
+
+                        <small>
+                            GF: Sin gluten ·
+                            VG: Vegano ·
+                            V: Vegetariano
+                        </small>
+
+                        <br>
+
+                        <small>
+                            DF: Sin lácteos ·
+                            NS: Naturalmente endulzado
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="form-card">
+
+                    <h3>Notas</h3>
+
+                    {{ form.notas }}
+
+                </div>
+
+            </div>
+
+            <!-- COLUMNA DERECHA -->
+
+            <div>
+
+                <div class="form-card">
+
+                    <h3>Información</h3>
+
+                    <label>Tiempo preparación</label>
+                    {{ form.tiempo_preparacion }}
+
+                    <br><br>
+
+                    <label>Tiempo total</label>
+                    {{ form.tiempo_total }}
+
+                    <br><br>
+
+                    <label>Porciones</label>
+                    {{ form.porciones }}
+
+                </div>
+
+                
+
+            </div>
+
+        </div>
+
+        <div class="text-center mt-4">
+
+            <button
+                type="submit"
+                class="guardar-receta"
+            >
+                Guardar cambios
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

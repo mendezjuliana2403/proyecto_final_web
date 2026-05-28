@@ -1,0 +1,45 @@
+{% extends 'recetas/base.html' %}
+
+{% block content %}
+
+<div class="container mt-5 text-center">
+
+    <h1>Eliminar receta</h1>
+
+    <p>
+
+        ¿Seguro que deseas eliminar:
+
+        <strong>
+
+            {{ receta.nombre }}
+
+        </strong>
+
+        ?
+
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <button
+            type="submit"
+            class="btn btn-danger"
+        >
+            Sí, eliminar
+        </button>
+
+        <a
+            href="{% url 'detalle_receta' receta.id %}"
+            class="btn btn-secondary"
+        >
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

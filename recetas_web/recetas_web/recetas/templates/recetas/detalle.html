@@ -1,0 +1,370 @@
+{% extends 'recetas/base.html' %}
+
+{% block content %}
+
+<div class="detalle-receta">
+
+    <div class="detalle-header">
+
+        <h1>{{ receta.nombre }}</h1>
+
+        <div class="info-receta">
+
+            <div>
+                <strong>Tiempo preparación:</strong><br>
+                {{ receta.tiempo_preparacion }} min
+            </div>
+
+            <div>
+                <strong>Porciones:</strong><br>
+                {{ receta.porciones }}
+            </div>
+
+            <div>
+                <strong>Categorías:</strong><br>
+
+                {% for categoria in receta.categorias.all %}
+                    {{ categoria.nombre }}
+                    {% if not forloop.last %}, {% endif %}
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="grid-receta">
+
+        <!-- IZQUIERDA -->
+
+        <div>
+
+            {% if receta.imagen %}
+
+                <img
+                    src="{{ receta.imagen.url }}"
+                    class="imagen-receta"
+                >
+
+            {% endif %}
+
+            <div class="ingredientes-box">
+
+                <h3>Ingredientes</h3>
+
+<label>Porciones:</label>
+
+<input
+    type="number"
+    id="porciones-input"
+    value="{{ receta.porciones }}"
+    min="1"
+    class="form-control mb-3"
+>
+
+<ul id="ingredientes-lista">
+
+    {% for ri in receta.recetaingrediente_set.all %}
+
+    <li
+        class="ingrediente-item"
+
+        data-base-cantidad="{{ ri.cantidad|default:0 }}"
+    >
+
+        <span class="cantidad">
+            {{ ri.cantidad }}
+        </span>
+
+        <span>
+            {{ ri.unidad }}
+        </span>
+
+        <span>
+            {{ ri.ingrediente.nombre }}
+        </span>
+
+        {% if ri.opcional %}
+            <strong>(Opcional)</strong>
+        {% endif %}
+
+    </li>
+
+    {% endfor %}
+
+</ul>
+
+                
+
+            </div>
+
+        </div>
+
+        <!-- CENTRO -->
+
+        <div>
+
+            <div class="descripcion-box">
+
+                <h2>Descripción</h2>
+
+                <p>{{ receta.descripcion }}</p>
+
+            </div>
+
+            <div class="fases-box">
+
+                {% for fase in receta.fase_set.all %}
+
+    <div class="fase">
+
+        <h4>{{ fase.nombre }}</h4>
+
+        <ul>
+
+            {% for paso in fase.paso_set.all %}
+
+                <li>
+
+                    {{ paso.descripcion }}
+
+                </li>
+
+            {% endfor %}
+
+        </ul>
+
+    </div>
+
+{% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- DERECHA -->
+
+        <div class="lateral-receta">
+
+            <a
+                href="/modo-cocina/{{ receta.id }}/"
+                class="btn-cocina"
+            >
+                Modo Cocina
+            </a>
+
+            {% if user.is_authenticated %}
+
+            <a
+                href="{% url 'toggle_favorito' receta.id %}"
+                class="btn btn-outline-danger"
+            >
+                Favorito
+            </a>
+
+            {% endif %}
+
+{% if user.is_superuser %}
+
+<div class="d-flex gap-2">
+
+    <a
+        href="{% url 'editar_receta' receta.id %}"
+        class="btn btn-warning"
+    >
+        Editar
+    </a>
+
+    <a
+        href="{% url 'eliminar_receta' receta.id %}"
+        class="btn btn-danger"
+    >
+        Eliminar
+    </a>
+
+</div>
+
+{% endif %}
+
+
+
+            <div class="notas-box">
+
+                <h3>Notas</h3>
+
+                <p>{{ receta.notas }}</p>
+
+            </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<hr class="my-5">
+
+<h2 class="mb-4">
+    También te puede interesar
+</h2>
+
+<div
+    id="carouselRecetas"
+    class="carousel slide"
+    data-bs-ride="carousel"
+    data-bs-interval="5000"
+>
+
+    <div class="carousel-inner">
+
+        {% for receta_similar in recetas_similares %}
+
+            {% if forloop.counter0|divisibleby:3 %}
+
+                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+
+                    <div class="row">
+
+            {% endif %}
+
+            <div class="col-md-4">
+
+                <div class="card h-100 shadow-sm">
+
+                    {% if receta_similar.imagen %}
+
+                        <img
+                            src="{{ receta_similar.imagen.url }}"
+                            class="card-img-top"
+                            style="
+                                height:220px;
+                                object-fit:cover;
+                            "
+                        >
+
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+
+                        <h5 class="card-title">
+
+                            {{ receta_similar.nombre }}
+
+                        </h5>
+
+                        <p class="card-text">
+
+                            {{ receta_similar.descripcion|truncatewords:15 }}
+
+                        </p>
+
+                        <a
+                            href="/detalle/{{ receta_similar.id }}/"
+                            class="btn btn-dark mt-auto"
+                        >
+
+                            Ver receta
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% if forloop.counter|divisibleby:3 or forloop.last %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+    <!-- BOTÓN IZQUIERDA -->
+
+    <button
+        class="carousel-control-prev"
+        type="button"
+        data-bs-target="#carouselRecetas"
+        data-bs-slide="prev"
+    >
+
+        <span class="carousel-control-prev-icon bg-dark rounded-circle p-3"></span>
+
+    </button>
+
+    <!-- BOTÓN DERECHA -->
+
+    <button
+        class="carousel-control-next"
+        type="button"
+        data-bs-target="#carouselRecetas"
+        data-bs-slide="next"
+    >
+
+        <span class="carousel-control-next-icon bg-dark rounded-circle p-3"></span>
+
+    </button>
+
+</div>
+
+<script>
+
+const inputPorciones =
+    document.getElementById("porciones-input");
+
+const ingredientes =
+    document.querySelectorAll(".ingrediente-item");
+
+const porcionesBase =
+    parseFloat("{{ receta.porciones }}");
+
+inputPorciones.addEventListener("input", () => {
+
+    let nuevasPorciones =
+        parseFloat(inputPorciones.value);
+
+    if(
+        isNaN(nuevasPorciones)
+        ||
+        nuevasPorciones <= 0
+    ){
+        return;
+    }
+
+    ingredientes.forEach(ingrediente => {
+
+        let cantidadBase =
+            parseFloat(
+                ingrediente.dataset.baseCantidad
+            );
+
+        let nuevaCantidad =
+            (
+                cantidadBase
+                *
+                nuevasPorciones
+            )
+            /
+            porcionesBase;
+
+        ingrediente.querySelector(".cantidad")
+        .innerText =
+            nuevaCantidad.toFixed(2);
+
+    });
+
+});
+
+</script>
+
+
+{% endblock %}

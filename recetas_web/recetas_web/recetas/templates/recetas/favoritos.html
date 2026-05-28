@@ -1,0 +1,97 @@
+{% extends 'recetas/base.html' %}
+
+{% block content %}
+
+<section class="favoritos-header">
+
+    <h1>Mis favoritos</h1>
+
+    <p>
+        Tus recetas guardadas para volver a prepararlas cuando quieras.
+    </p>
+
+</section>
+
+{% if favoritos %}
+
+<div class="recetas-grid">
+
+    {% for favorito in favoritos %}
+
+        <div class="receta-card">
+
+            {% if favorito.receta.imagen %}
+
+                <img
+                    src="{{ favorito.receta.imagen.url }}"
+                    alt="{{ favorito.receta.nombre }}"
+                    class="receta-img"
+                >
+
+            {% endif %}
+
+            <div class="receta-info">
+
+                <h3>
+
+                    {{ favorito.receta.nombre }}
+
+                </h3>
+
+                <div class="receta-meta">
+
+                    <span>
+
+                        ⏱ {{ favorito.receta.tiempo_total }} min
+
+                    </span>
+
+                    <span>
+
+                        🍽 {{ favorito.receta.porciones }} porciones
+
+                    </span>
+
+                </div>
+
+                <a
+                    href="{% url 'detalle_receta' favorito.receta.id %}"
+                    class="btn-ver-receta"
+                >
+
+                    Ver receta
+
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="sin-favoritos">
+
+    <h3>
+        Aún no tienes recetas guardadas
+    </h3>
+
+    <p>
+        Explora recetas y guárdalas para encontrarlas fácilmente después.
+    </p>
+
+    <a
+        href="{% url 'lista_recetas' %}"
+        class="btn-explorar"
+    >
+        Explorar recetas
+    </a>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

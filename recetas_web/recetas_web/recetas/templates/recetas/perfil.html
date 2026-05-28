@@ -1,0 +1,132 @@
+{% extends 'recetas/base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="card shadow p-4">
+
+        <div class="text-center">
+
+            {% if perfil.foto %}
+
+                <img
+
+                    src="{{ perfil.foto.url }}"
+
+                    style="
+                        width:150px;
+                        height:150px;
+                        border-radius:50%;
+                        object-fit:cover;
+                    "
+
+                >
+
+            {% else %}
+
+                <img
+
+                    src="https://via.placeholder.com/150"
+
+                    style="
+                        width:150px;
+                        height:150px;
+                        border-radius:50%;
+                    "
+
+                >
+
+            {% endif %}
+
+            <div class="mt-3">
+
+    <a
+        href="{% url 'editar_foto_perfil' %}"
+        class="btn-accion"
+    >
+        Cambiar foto
+    </a>
+
+</div>
+
+            <h2 class="mt-3">
+
+                {{ user.username }}
+
+            </h2>
+
+            <p>
+
+                Recetas creadas:
+
+                <strong>
+
+                    {{ total_recetas }}
+
+                </strong>
+
+            </p>
+
+            <hr class="my-4">
+
+            <h3>Mis recetas</h3>
+
+            <div class="row">
+
+
+            {% for receta in recetas_usuario %}
+
+<div class="col-md-4 mb-4">
+
+    <div class="card h-100 shadow-sm">
+
+        {% if receta.imagen %}
+
+            <img
+                src="{{ receta.imagen.url }}"
+                class="card-img-top"
+                style="height:220px; object-fit:cover;"
+            >
+
+        {% endif %}
+
+        <div class="card-body">
+
+            <h5 class="card-title">
+                {{ receta.nombre }}
+            </h5>
+
+            <p class="card-text">
+                {{ receta.descripcion|truncatewords:15 }}
+            </p>
+
+            <a
+                href="{% url 'detalle_receta' receta.id %}"
+                class="btn btn-dark"
+            >
+                Ver receta
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% empty %}
+
+<p>
+    Todavía no has creado recetas.
+</p>
+
+{% endfor %}
+
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

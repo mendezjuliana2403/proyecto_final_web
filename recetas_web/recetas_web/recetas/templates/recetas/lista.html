@@ -1,0 +1,209 @@
+{% extends 'recetas/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="lineas-hero"></div>
+
+    <div class="hero-contenido">
+
+        <div class="hero-texto">
+
+            <h1>
+                Nutrición real
+                <br>
+                para vidas reales
+            </h1>
+
+            <p class="hero-subtitulo">
+
+                Descubre recetas deliciosas,
+                información nutricional clara
+                y opciones para todos los estilos
+                de alimentación.
+
+            </p>
+
+            <form method="GET">
+
+                <div class="hero-buscador">
+
+                    <input
+                        type="text"
+                        name="q"
+                        placeholder="Buscar recetas..."
+                    >
+
+                    <button type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="hero-imagen">
+
+            <img
+                src="{% static 'img/hero-ensalada.png' %}"
+                alt="Ensalada saludable"
+            >
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FILTROS -->
+
+<section class="barra-filtros">
+
+    <div class="filtros-categorias">
+
+        <a href="?categoria=GF" class="categoria-btn">
+            GF
+        </a>
+
+        <a href="?categoria=VG" class="categoria-btn">
+            VG
+        </a>
+
+        <a href="?categoria=V" class="categoria-btn">
+            V
+        </a>
+
+        <a href="?categoria=DF" class="categoria-btn">
+            DF
+        </a>
+
+        <a href="?categoria=NS" class="categoria-btn">
+            NS
+        </a>
+
+    </div>
+
+    <form method="GET" class="busqueda-categorias">
+
+        <input
+            type="text"
+            name="q"
+            placeholder="Buscar recetas..."
+        >
+
+        <button type="submit">
+            <i class="bi bi-search"></i>
+        </button>
+
+    </form>
+
+</section>
+
+<!-- RECETAS -->
+
+<section class="recetas-section">
+
+    <div class="container">
+
+        
+        <section class="recetas-grid">
+
+{% for receta in recetas %}
+
+<a
+    href="{% url 'detalle_receta' receta.id %}"
+    class="tarjeta-link"
+>
+
+    <div class="tarjeta-receta">
+
+        {% if receta.imagen %}
+
+            <img
+                src="{{ receta.imagen.url }}"
+                alt="{{ receta.nombre }}"
+            >
+
+        {% endif %}
+
+        <div class="tarjeta-contenido">
+
+            <h3>
+                {{ receta.nombre }}
+            </h3>
+
+            <div class="tarjeta-footer">
+
+                <div class="categorias-card">
+
+                    {% for categoria in receta.categorias.all %}
+
+                        <span class="badge-categoria">
+                            {{ categoria.nombre }}
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+                <span class="tiempo-card">
+                    {{ receta.tiempo_preparacion }} min
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</a>
+
+{% endfor %}
+
+</section>
+
+    </div>
+
+</section>
+
+<!-- PAGINACIÓN -->
+
+<div class="text-center my-5">
+
+    {% if recetas.has_previous %}
+
+        <a
+            href="?page={{ recetas.previous_page_number }}"
+            class="btn btn-outline-dark"
+        >
+            Anterior
+        </a>
+
+    {% endif %}
+
+    <span class="mx-3">
+
+        Página {{ recetas.number }}
+
+    </span>
+
+    {% if recetas.has_next %}
+
+        <a
+            href="?page={{ recetas.next_page_number }}"
+            class="btn btn-outline-dark"
+        >
+            Siguiente
+        </a>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
